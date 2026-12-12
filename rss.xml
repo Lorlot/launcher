@@ -10,7 +10,10 @@
       <guid isPermaLink="false">20261212-001</guid>
       <title>アップデートのお知らせ</title>
       <link>https://x.com/mysocia/status/2131480216732348426</link>
-      <media:conten url="https://lorlot.github.io/launcher/img/asgard001.jpg" type="image/jpeg" medium="image" width="634" height="200" />
+      <enclosure
+        url="https://lorlot.github.io/launcher/img/asgard001.jpg"
+        type="image/jpeg"
+        length="62296" />
       <description>きゃめろっとサーバー Bifrost 0.3.9 を導入しました。</description>
     </item>
 
