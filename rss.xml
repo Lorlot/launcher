@@ -8,14 +8,23 @@
 
     <item>
       <guid isPermaLink="false">20261212-001</guid>
-      <title>アップデートのお知らせ</title>
+      <title>ランチャーに画像表示機能を実装しました。</title>
       <link>https://x.com/mysocia/status/2131480216732348426</link>
       <enclosure
         url="https://lorlot.github.io/launcher/img/asgard001.jpg"
         type="image/jpeg"
         length="62296" />
-      <description>きゃめろっとサーバー Bifrost 0.3.9 を導入しました。</description>
     </item>
+
+    <item>
+      <guid isPermaLink="false">20261212-002</guid>
+      <title>きゃめろっとサーバー Bifrost 0.3.9 を導入しました。</title>
+      <link>https://x.com/mysocia/status/2131480216732348426</link>
+      <enclosure
+        url="https://lorlot.github.io/launcher/img/asgard002.jpg"
+        type="image/jpeg"
+        length="62296" />
+    </item>    
 
   </channel>
 </rss>
