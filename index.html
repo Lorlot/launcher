@@ -1,3 +1,329 @@
-# Launcher
-ddraw.dll で読み込みするランチャー専用のRSS置き場です。
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="imagetoolbar" content="no" />
+<title>Bifrost Local Launcher</title>
+<style type="text/css">
+html,body{width:660px;height:383px;margin:0;padding:0;overflow:hidden;font-family:Meiryo,"MS UI Gothic",sans-serif;font-size:12px;color:#4e4e4e;background:#fff}
+#wrapper{width:660px;height:383px;overflow:hidden;background:#fff}
+#top-banner{position:relative;width:634px;height:200px;margin:4px auto 0 auto}
+#banner-link{display:block;width:100%;height:100%;text-decoration:none}
+#banner-image{display:block;width:100%;height:100%;border:0}
+#banner-placeholder{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#banner-indicators{position:absolute;left:8px;bottom:6px;z-index:2;padding:2px 5px;background:#000;background:rgba(0,0,0,.55);color:#fff;line-height:16px;font-size:14px;letter-spacing:2px}
+#banner-indicators a{color:#fff;text-decoration:none;cursor:pointer}
+#center-area{height:147px;margin:8px 0 0 10px}
+#notice{width:377px;height:147px}
+#notice-bar{width:377px;height:24px;color:#fff;background:#41aabd;border-color:#2d91a3;text-align:left;font-size:16px;line-height:22px;padding-left:12px}
+#notice ul{width:370px;max-height:119px;margin:0;padding:0;overflow:auto}
+#notice li{list-style:none;margin:0;padding:3px 0 5px 0;border-bottom:1px dotted #bebebe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#notice a{color:#4e4e4e;text-decoration:none}
+#notice a:hover{text-decoration:underline}
+.notice-icon{display:inline-block;width:13px;height:13px;margin:0 6px 0 3px;vertical-align:middle;color:#fff;background:#42b9b1;border-color:#2b9a94;line-height:11px;font-size:9px}
+.placeholder{overflow:hidden;color:#68737d;background:#e8edf1;border:1px solid #b7c1c9;text-align:center;box-sizing:border-box}
+.placeholder span{position:relative;top:45%}
+#notice-bar span{position:static}
+</style>
+</head>
+<body>
+<div id="wrapper">
+  <div id="top-banner" class="placeholder">
+    <a id="banner-link" href="#" target="_blank"><img id="banner-image" alt="バナー" style="display:none" /></a>
+    <div id="banner-placeholder" class="placeholder"><span>634 x 200 banner placeholder</span></div>
+    <div id="banner-indicators" style="display:none"></div>
+  </div>
+  <div id="center-area"><div id="notice">
+    <div id="notice-bar" class="placeholder"><span>お知らせ</span></div>
+    <ul id="notice-list"></ul>
+  </div></div>
+</div>
+<script type="text/javascript">
+// RSSのURLを設定してください。記事のリンクがクリック先、画像URLがバナーになります。
+// 記事画像は enclosure / media:content / media:thumbnail / 本文内imgに対応します。
+// RSS配信元がCORSを許可していない場合、クライアントから取得できません。
+var launcherRssUrl = "https://lorlot.github.io/launcher/rss.xml";
+// RSS取得に失敗したときの予備表示。通常はRSSの最新5件が使われます。
+var launcherFallbackNotices = [
+  { text: "Asgard Reboot Project News Release", url: "https://x.com/mysocia" }
+];
+var launcherFallbackBanners = [
+  // { image: "https://example.com/banner.jpg", url: "https://example.com/" }
+];
+(function () {
+  var currentBanner = 0;
+  var timer = null;
+  var banners = launcherFallbackBanners.slice(0);
+  var image = document.getElementById("banner-image");
+  var link = document.getElementById("banner-link");
+  var placeholder = document.getElementById("banner-placeholder");
+  var indicators = document.getElementById("banner-indicators");
+  var noticeList = document.getElementById("notice-list");
 
+  function isHttpUrl(value) {
+    return /^https?:\/\//i.test(value || "");
+  }
+
+  function renderNotices(notices) {
+    var i;
+    var item;
+    var icon;
+    var content;
+    var entry;
+    noticeList.innerHTML = "";
+    for (i = 0; notices && i < notices.length; i++) {
+      entry = notices[i];
+      if (!entry || !entry.text) continue;
+      item = document.createElement("li");
+      icon = document.createElement("span");
+      icon.className = "placeholder notice-icon";
+      icon.appendChild(document.createTextNode("N"));
+      item.appendChild(icon);
+      if (isHttpUrl(entry.url)) {
+        content = document.createElement("a");
+        content.href = entry.url;
+        content.target = "_blank";
+      } else {
+        content = document.createElement("span");
+      }
+      content.appendChild(document.createTextNode(entry.text));
+      content.title = entry.text;
+      item.appendChild(content);
+      noticeList.appendChild(item);
+    }
+  }
+
+  function childText(node, name) {
+    var children = node.getElementsByTagName(name);
+    if (!children || children.length === 0) return "";
+    return children[0].text || children[0].textContent || children[0].innerText || "";
+  }
+
+  function articleImage(node) {
+    var names = ["media:content", "media:thumbnail", "enclosure"];
+    var i;
+    var j;
+    var candidates;
+    var candidate;
+    var type;
+    var links;
+    var description;
+    var match;
+    for (i = 0; i < names.length; i++) {
+      candidates = node.getElementsByTagName(names[i]);
+      for (j = 0; j < candidates.length; j++) {
+        candidate = candidates[j];
+        type = candidate.getAttribute("type") || "";
+        if (type && type.indexOf("image/") !== 0) continue;
+        candidate = candidate.getAttribute("url") || "";
+        if (isHttpUrl(candidate)) return candidate;
+      }
+    }
+    links = node.getElementsByTagName("link");
+    for (i = 0; i < links.length; i++) {
+      type = links[i].getAttribute("type") || "";
+      if (links[i].getAttribute("rel") === "enclosure" && type.indexOf("image/") === 0) {
+        candidate = links[i].getAttribute("href") || "";
+        if (isHttpUrl(candidate)) return candidate;
+      }
+    }
+    description = childText(node, "content:encoded") || childText(node, "description") || "";
+    match = /<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(description);
+    if (match && isHttpUrl(match[1])) return match[1];
+    return "";
+  }
+
+  function parseXml(xmlText) {
+    var xml;
+    if (window.DOMParser) {
+      xml = (new DOMParser()).parseFromString(xmlText, "text/xml");
+      if (xml.getElementsByTagName("parsererror").length > 0) return null;
+      return xml;
+    }
+    if (window.ActiveXObject) {
+      xml = new ActiveXObject("Microsoft.XMLDOM");
+      xml.async = false;
+      xml.loadXML(xmlText);
+      if (xml.parseError && xml.parseError.errorCode !== 0) return null;
+      return xml;
+    }
+    return null;
+  }
+
+  function parseRss(xmlText) {
+    var xml;
+    var nodes;
+    var entries = [];
+    var i;
+    var node;
+    var title;
+    var url;
+    var dateText;
+    var dateValue;
+    var links;
+    var imageUrl;
+    try {
+      xml = parseXml(xmlText);
+      if (!xml) return null;
+      nodes = xml.getElementsByTagName("item");
+      if (!nodes || nodes.length === 0) nodes = xml.getElementsByTagName("entry");
+      for (i = 0; i < nodes.length; i++) {
+        node = nodes[i];
+        title = childText(node, "title");
+        url = childText(node, "link");
+        if (!url) {
+          links = node.getElementsByTagName("link");
+          if (links.length > 0) url = links[0].getAttribute("href") || "";
+        }
+        if (!title) continue;
+        if (!isHttpUrl(url)) url = "";
+        dateText = childText(node, "pubDate") || childText(node, "published") || childText(node, "updated");
+        dateValue = dateText ? Date.parse(dateText) : NaN;
+        imageUrl = articleImage(node);
+        entries.push({ text: title, url: url, image: imageUrl, date: dateValue, order: i });
+      }
+      entries.sort(function (a, b) {
+        if (!isNaN(a.date) && !isNaN(b.date) && a.date !== b.date) return b.date - a.date;
+        if (!isNaN(a.date) && isNaN(b.date)) return -1;
+        if (isNaN(a.date) && !isNaN(b.date)) return 1;
+        return a.order - b.order;
+      });
+      if (entries.length > 5) entries.length = 5;
+      return entries;
+    } catch (ignore) {
+      return null;
+    }
+  }
+
+  function showBanner(index) {
+    var i;
+    var markup = "";
+    if (!banners || banners.length === 0) {
+      image.style.display = "none";
+      placeholder.style.display = "block";
+      indicators.style.display = "none";
+      return;
+    }
+    currentBanner = (index + banners.length) % banners.length;
+    image.src = banners[currentBanner].image;
+    link.href = banners[currentBanner].url || "#";
+    image.style.display = "block";
+    placeholder.style.display = "none";
+    for (i = 0; i < banners.length; i++) {
+      markup += '<a href="#" data-banner-index="' + i + '">' + (i === currentBanner ? "■" : "□") + "</a>";
+    }
+    indicators.innerHTML = markup;
+    indicators.style.display = "block";
+  }
+
+  function startBannerCarousel(nextBanners) {
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+    banners = nextBanners && nextBanners.length > 0 ? nextBanners : launcherFallbackBanners.slice(0);
+    showBanner(0);
+    if (banners.length > 1) {
+      timer = window.setInterval(function () { showBanner(currentBanner + 1); }, 7000);
+    }
+  }
+
+  function useFallback() {
+    renderNotices(launcherFallbackNotices);
+    startBannerCarousel(launcherFallbackBanners);
+  }
+
+  function applyRssEntries(entries) {
+    var rssBanners = [];
+    var i;
+    renderNotices(entries);
+    for (i = 0; i < entries.length; i++) {
+      if (entries[i].image) rssBanners.push({ image: entries[i].image, url: entries[i].url });
+    }
+    startBannerCarousel(rssBanners);
+  }
+
+  function rssRequestUrl() {
+    // 【キャッシュ回避】
+    return launcherRssUrl +
+      (launcherRssUrl.indexOf("?") >= 0 ? "&" : "?") +
+      "_=" + new Date().getTime();
+  }
+
+  function loadRssWithXDomainRequest() {
+    var request;
+    if (!window.XDomainRequest) {
+      useFallback();
+      return;
+    }
+    try {
+      request = new XDomainRequest();
+      request.onload = function () {
+        var entries = parseRss(request.responseText);
+        if (entries && entries.length > 0) applyRssEntries(entries);
+        else useFallback();
+      };
+      request.onprogress = function () {};
+      request.onerror = useFallback;
+      request.ontimeout = useFallback;
+      request.timeout = 10000;
+      request.open("GET", rssRequestUrl);
+      request.send(null);
+    } catch (ignore) {
+      useFallback();
+    }
+  }
+
+  function loadRss() {
+    var request;
+    if (!isHttpUrl(launcherRssUrl)) {
+      useFallback();
+      return;
+    }
+    try {
+      request = new XMLHttpRequest();
+      request.onreadystatechange = function () {
+        var entries;
+        if (request.readyState !== 4) return;
+        if (request.status >= 200 && request.status < 300) {
+          entries = parseRss(request.responseText);
+          if (entries && entries.length > 0) applyRssEntries(entries);
+          else useFallback();
+        } else if (request.status === 0 && window.XDomainRequest) {
+          loadRssWithXDomainRequest();
+        } else {
+          useFallback();
+        }
+      };
+      request.open("GET", launcherRssUrl, true);
+      request.send(null);
+    } catch (ignore) {
+      loadRssWithXDomainRequest();
+    }
+  }
+
+  indicators.onclick = function (event) {
+    event = event || window.event;
+    var target = event.target || event.srcElement;
+    var index;
+    if (target && target.getAttribute("data-banner-index") !== null) {
+      index = parseInt(target.getAttribute("data-banner-index"), 10);
+      if (!isNaN(index)) {
+        showBanner(index);
+        if (timer !== null) window.clearInterval(timer);
+        timer = banners.length > 1
+          ? window.setInterval(function () { showBanner(currentBanner + 1); }, 7000)
+          : null;
+      }
+      if (event.preventDefault) event.preventDefault();
+      event.returnValue = false;
+      return false;
+    }
+  };
+
+  startBannerCarousel(launcherFallbackBanners);
+  loadRss();
+})();
+</script>
+</body>
+</html>
