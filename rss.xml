@@ -33,6 +33,14 @@
         type="image/jpeg"
         length="61442" />
     </item>    
-
+    <item>
+      <guid isPermaLink="false">20261120-001</guid>
+      <title>これは配信テストです。</title>
+      <link>http://asgard.jp/</link>
+      <enclosure
+        url="https://lorlot.github.io/launcher/img/asgard003.jpg"
+        type="image/jpeg"
+        length="61442" />
+    </item>    
   </channel>
 </rss>
