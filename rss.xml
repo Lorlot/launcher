@@ -1,1 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Asgard Reboot Project News</title>
+    <link>https://x.com/mysocia</link>
+    <description>Asgard Reboot Projectのお知らせ</description>
+    <language>ja</language>
 
+    <item>
+      <guid isPermaLink="false">DontOverride</guid>
+      <title>ランチャーに画像表示機能を実装しました。</title>
+      <link>https://x.com/mysocia/status/2132019295135887508</link>
+      <enclosure
+        url="https://lorlot.github.io/launcher/img/asgard001.jpg"
+        type="image/jpeg"
+        length="62296" />
+    </item>
+    <item>
+      <guid isPermaLink="false">20261215-001</guid>
+      <title>きゃめろっとサーバー Bifrost 0.3.10 を導入しました。</title>
+      <link>https://x.com/mysocia/status/2131480216732348426</link>
+      <enclosure
+        url="https://lorlot.github.io/launcher/img/asgard002.jpg"
+        type="image/jpeg"
+        length="69879" />
+    </item>
+    <item>
+      <guid isPermaLink="false">20261129-001</guid>
+      <title>あの街に、帰ろう。 -スオミ編- が公開されました。</title>
+      <link>https://x.com/mysocia/status/2126993329036620045</link>
+      <enclosure
+        url="https://lorlot.github.io/launcher/img/asgard003.jpg"
+        type="image/jpeg"
+        length="61442" />
+    </item>    
+    <item>
+      <guid isPermaLink="false">20261120-001</guid>
+      <title>これは配信テストです。</title>
+      <link>http://asgard.jp/</link>
+      <enclosure
+        url="https://lorlot.github.io/launcher/img/asgard003.jpg"
+        type="image/jpeg"
+        length="61442" />
+    </item>    
+  </channel>
+</rss>
